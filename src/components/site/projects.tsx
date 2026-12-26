@@ -221,11 +221,11 @@ function DroidDeskDiagram() {
 
           <div className="mx-auto flex min-w-0 max-w-xs flex-1 items-center justify-center gap-2 rounded-sm border border-white/16 bg-[#0B0B0D] px-2.5 py-0.5 font-mono text-[10px] text-[#D4D0C8]">
             <span className="size-1.5 shrink-0 rounded-full bg-[#FF4526]" aria-hidden="true" />
-            <span className="truncate">droiddesk · windows companion v1.1</span>
+            <span className="truncate">droiddesk · interactive ui mockup (v1.1)</span>
           </div>
 
-          <span className="hidden shrink-0 font-mono text-[10px] text-[#BDB9B0] sm:inline">
-            ADB + scrcpy
+          <span className="hidden shrink-0 font-mono text-[10px] text-terracotta-text uppercase sm:inline">
+            Mockup · ADB + scrcpy
           </span>
         </div>
 
@@ -299,17 +299,23 @@ function DroidDeskDiagram() {
         </div>
       </div>
 
-      <figcaption className="mt-2.5 text-[11px] text-[#C4C0B8]">
-        Interactive UI mockup reflecting the DroidDesk PowerShell WinForms workflow — not a live
-        screenshot.
+      <figcaption className="mt-2.5 flex items-center justify-between gap-2 text-[11px] text-[#C4C0B8]">
+        <span>
+          <strong className="font-mono text-[10px] text-terracotta-text uppercase">
+            Conceptual Mockup:
+          </strong>{" "}
+          Interactive UI reflecting the DroidDesk PowerShell WinForms workflow — not a live
+          screenshot.
+        </span>
       </figcaption>
     </figure>
   );
 }
 
-/** Interactive layout sketch of the TV launcher based on its source code. */
+/** Interactive layout mockup of the TV launcher based on its Java Canvas source code. */
 function MicomSketch() {
   const [selectedTile, setSelectedTile] = useState(1);
+  const [editMode, setEditMode] = useState(false);
 
   return (
     <figure
@@ -317,15 +323,35 @@ function MicomSketch() {
       className="card-side-glow min-w-0 rounded-xl border border-white/18 bg-[#0D0D11] p-3 sm:p-4"
     >
       <div className="relative overflow-hidden rounded-lg border border-white/14 bg-[#08080A] p-4 sm:p-6">
-        <div className="flex items-center justify-between font-mono text-[10px] tracking-[0.14em] text-[#C4C0B8] uppercase">
-          <span>MICOM TV</span>
-          <span className="tracking-normal text-[#F3F1EA] tabular-nums">9:41 PM · Thu, 24 Dec</span>
+        <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[10px] tracking-[0.14em] text-[#C4C0B8] uppercase">
+          <span>MICOM TV · CONCEPTUAL UI MOCKUP</span>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setEditMode((v) => !v)}
+              aria-pressed={editMode}
+              className={cn(
+                "rounded-xs border px-2 py-0.5 text-[9px] tracking-[0.1em] transition-colors",
+                editMode
+                  ? "border-[#FF5B40] bg-[#FF4526]/20 text-terracotta-text"
+                  : "border-white/20 bg-white/[0.04] text-[#D4D0C8] hover:border-white/35",
+              )}
+            >
+              {editMode ? "Edit Mode: On" : "Menu: Edit Mode"}
+            </button>
+            <span className="tracking-normal text-[#F3F1EA] tabular-nums">
+              9:41 PM · Thu, 24 Dec
+            </span>
+          </div>
         </div>
         <p className="mt-3 font-display text-lg font-semibold tracking-tight text-[#F3F1EA] sm:text-2xl">
           Your screen. Your apps.
         </p>
         <p className="mt-0.5 text-[11px] text-[#C4C0B8] sm:text-xs">
-          Adaptive 3–6 column D-pad grid (click any tile to preview focus)
+          Adaptive 3–6 column D-pad grid ·{" "}
+          {editMode
+            ? "Select tiles to toggle hidden/visible state (concept)"
+            : "Click any tile to preview remote focus"}
         </p>
         <div className="mt-4 grid grid-cols-4 gap-2 sm:gap-2.5">
           {Array.from({ length: 8 }, (_, index) => {
@@ -337,12 +363,15 @@ function MicomSketch() {
                 onClick={() => setSelectedTile(index)}
                 aria-label={`Preview TV app tile ${index + 1}`}
                 className={cn(
-                  "flex aspect-[5/4] items-end rounded-sm border p-1.5 transition-all duration-200",
+                  "flex aspect-[5/4] flex-col justify-between rounded-sm border p-1.5 transition-all duration-200",
                   active
                     ? "scale-[1.03] border-[#FF5B40] bg-[#FF4526]/22"
                     : "border-white/16 bg-[#141418] hover:border-white/35",
                 )}
               >
+                <span className="font-mono text-[8px] text-[#BDB9B0] tabular-nums">
+                  {editMode ? (active ? "HIDE" : "SHOW") : `0${index + 1}`}
+                </span>
                 <span
                   aria-hidden="true"
                   className={cn(
@@ -356,7 +385,10 @@ function MicomSketch() {
         </div>
       </div>
       <figcaption className="mt-2.5 text-[11px] text-[#C4C0B8]">
-        Interactive layout sketch based on the launcher&apos;s Java Canvas source code, not a
+        <strong className="font-mono text-[10px] text-terracotta-text uppercase">
+          Conceptual Mockup:
+        </strong>{" "}
+        Interactive layout sketch based on the launcher&apos;s Java Canvas source code — not a
         screenshot.
       </figcaption>
     </figure>
@@ -392,7 +424,7 @@ function ProjectActions({ project }: { project: Project }) {
           <a
             href={project.live}
             target="_blank"
-            rel="noreferrer"
+            rel="noopener noreferrer"
             className="glow-surface inline-flex min-h-10 items-center gap-1.5 rounded-sm bg-paper px-4 py-2 text-xs font-semibold tracking-wide text-paper-ink transition-colors duration-200 hover:bg-terracotta hover:text-primary-foreground"
             aria-label={`${project.name}: open ${project.liveLabel ?? "live site"}`}
           >
@@ -406,7 +438,7 @@ function ProjectActions({ project }: { project: Project }) {
           <a
             href={project.github}
             target="_blank"
-            rel="noreferrer"
+            rel="noopener noreferrer"
             className="glow-surface inline-flex min-h-10 items-center gap-2 rounded-sm border border-line-strong bg-card px-4 py-2 text-xs font-semibold tracking-wide text-foreground transition-colors duration-200 hover:border-terracotta hover:text-terracotta-text"
             aria-label={`${project.name}: view repository on GitHub`}
           >
@@ -472,13 +504,13 @@ function StackedProjectCard({
         </span>
       </div>
 
-      {/* Main balanced project layout */}
+      {/* Alternating desktop editorial grid while remaining visual-first on mobile */}
       <div className="grid items-center gap-5 sm:gap-6 lg:grid-cols-12 lg:gap-9">
-        <div className="min-w-0 lg:col-span-7">
+        <div className={cn("min-w-0 lg:col-span-7", index % 2 === 1 && "lg:order-2")}>
           <ProjectVisual id={project.id} />
         </div>
 
-        <div className="flex min-w-0 flex-col lg:col-span-5">
+        <div className={cn("flex min-w-0 flex-col lg:col-span-5", index % 2 === 1 && "lg:order-1")}>
           <h3 className="type-depth font-display text-[clamp(1.65rem,3.5vw,2.7rem)] leading-[1.03] font-semibold tracking-[-0.03em] text-[#F3F1EA]">
             {project.name}
           </h3>
@@ -533,6 +565,21 @@ function StackedProjectCard({
                   <p className="pt-2.5 text-xs leading-relaxed text-[#D6D2C9] sm:text-[13px]">
                     {project.overview}
                   </p>
+                  {project.features.length > 3 ? (
+                    <ul className="mt-2.5 space-y-1 border-t border-white/10 pt-2">
+                      {project.features.slice(3).map((extra) => (
+                        <li
+                          key={extra}
+                          className="grid grid-cols-[0.85rem_minmax(0,1fr)] items-baseline gap-2 text-xs leading-relaxed text-[#C4C0B8]"
+                        >
+                          <span className="font-mono text-terracotta-text" aria-hidden="true">
+                            +
+                          </span>
+                          <span>{extra}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : null}
                   {project.sourceNote ? (
                     <p className="mt-2 border-t border-white/14 pt-2 text-[11px] text-[#BDB9B0]">
                       {project.sourceNote}
@@ -624,7 +671,7 @@ function ExperimentRow({
           <a
             href={project.live}
             target="_blank"
-            rel="noreferrer"
+            rel="noopener noreferrer"
             aria-label={`${project.name}: open ${project.liveLabel ?? "live site"}`}
             className="inline-flex min-h-9 items-center gap-1 rounded-sm border border-line-strong px-3.5 py-2 text-xs font-semibold text-foreground transition-colors hover:border-terracotta hover:bg-terracotta hover:text-primary-foreground"
           >
@@ -636,7 +683,7 @@ function ExperimentRow({
           <a
             href={project.github}
             target="_blank"
-            rel="noreferrer"
+            rel="noopener noreferrer"
             aria-label={`${project.name}: view repository on GitHub`}
             className="inline-flex min-h-9 items-center gap-1.5 rounded-sm border border-line-strong px-3.5 py-2 text-xs font-semibold text-foreground transition-colors hover:border-terracotta hover:text-terracotta-text"
           >
@@ -837,7 +884,7 @@ export function Projects() {
           <a
             href="https://github.com/goodtobeannonymous"
             target="_blank"
-            rel="noreferrer"
+            rel="noopener noreferrer"
             className="editorial-underline inline-flex items-center gap-1.5 text-xs font-semibold tracking-[0.08em] text-foreground uppercase hover:text-terracotta-text"
           >
             All repositories

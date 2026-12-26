@@ -458,8 +458,8 @@ export function Hero() {
       if (stage) {
         gsap.to(stage, {
           scale: 0.96,
-          filter: "blur(4px)",
-          opacity: 0.48,
+          yPercent: -3,
+          opacity: 0.42,
           ease: "none",
           scrollTrigger: {
             trigger: el,
@@ -653,16 +653,13 @@ export function Hero() {
       {/* Main unified portrait-leading centered composition */}
       <div
         ref={stageRef}
-        className="relative z-10 mx-auto flex w-full max-w-6xl flex-1 flex-col items-center justify-start px-5 pt-1 text-center will-change-transform sm:justify-center md:px-10"
+        className="relative z-10 mx-auto flex w-full max-w-6xl flex-1 flex-col items-center justify-center px-5 pt-1 text-center will-change-transform md:px-10"
       >
-        {/* ── PEN 1 + PEN 2 Combined Top Row: ZH Monogram + Drawn Eyebrow Badge ── */}
-        <div className="mb-2 flex items-center justify-center gap-2.5 sm:mb-3">
-          <div className="relative flex size-8 shrink-0 items-center justify-center">
-            <div
-              data-hero-monogram-fill
-              className="flex size-8 items-center justify-center rounded-full border border-white/18 bg-[#111114]"
-            >
-              <Logo className="size-4.5 text-foreground" />
+        {/* ── PEN 1 + PEN 2 Combined Top Row: Clean ZH Monogram + Unboxed Editorial Hairline ── */}
+        <div className="mb-2.5 flex items-center justify-center gap-3 sm:mb-3.5">
+          <div className="relative flex size-7 shrink-0 items-center justify-center">
+            <div data-hero-monogram-fill className="flex size-7 items-center justify-center">
+              <Logo className="size-5 text-foreground" />
             </div>
 
             <svg
@@ -702,34 +699,36 @@ export function Hero() {
             </svg>
           </div>
 
-          <div className="relative inline-flex items-center justify-center px-3.5 py-1">
+          <span className="h-3.5 w-px bg-white/20" aria-hidden="true" />
+
+          <div className="relative inline-flex items-center justify-center pb-1.5">
             <p
               data-hero-eyebrow-text
-              className="text-[10px] font-medium tracking-[0.15em] text-[#E4E0D8] uppercase tabular-nums sm:text-[11px]"
+              className="text-[10px] font-medium tracking-[0.16em] text-[#DEDAD2] uppercase tabular-nums sm:text-[11px]"
             >
               {educationEntry.status} · {profile.location} · Class of {educationEntry.expectedYear}
             </p>
             <svg
-              viewBox="0 0 440 36"
+              viewBox="0 0 440 8"
               preserveAspectRatio="none"
               aria-hidden="true"
-              className="hero-stroke-glow pointer-events-none absolute inset-0 h-full w-full overflow-visible"
+              className="hero-stroke-glow pointer-events-none absolute right-0 bottom-0 left-0 h-1.5 w-full overflow-visible"
             >
               <path
                 ref={eyebrowPathRef}
-                d="M 18 2 H 422 Q 438 2 438 18 Q 438 34 422 34 H 18 Q 2 34 2 18 Q 2 2 18 2 Z"
+                d="M 0 4 H 440"
                 fill="none"
                 stroke="#FF6B4A"
-                strokeWidth="1.6"
+                strokeWidth="1.5"
                 strokeLinecap="round"
                 vectorEffect="non-scaling-stroke"
                 style={{ opacity: 0 }}
               />
               <circle
                 ref={eyebrowNibRef}
-                cx="18"
-                cy="2"
-                r="3.2"
+                cx="0"
+                cy="4"
+                r="3"
                 fill="#FFF7EE"
                 className="hero-pen-nib"
                 style={{ opacity: 0 }}
@@ -743,7 +742,7 @@ export function Hero() {
           {/* ── PEN 3: Drawn Portrait Ring + Dominant Portrait Rise ── */}
           <div
             ref={portraitWrapRef}
-            className="relative flex h-[clamp(260px,45dvh,470px)] w-full max-w-[540px] items-end justify-center sm:h-[clamp(300px,48dvh,540px)] lg:h-[clamp(340px,52dvh,600px)]"
+            className="relative flex h-[clamp(240px,42dvh,470px)] w-full max-w-[540px] items-end justify-center sm:h-[clamp(300px,48dvh,540px)] lg:h-[clamp(340px,52dvh,600px)]"
           >
             <motion.div
               aria-hidden="true"

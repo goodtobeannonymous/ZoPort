@@ -100,9 +100,16 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         content: "Turning ideas into digital experiences.",
       },
       { property: "og:type", content: "website" },
+      { property: "og:url", content: SITE_URL },
       { property: "og:image", content: `${SITE_URL}/images/shot-zaily.webp` },
+      {
+        property: "og:image:alt",
+        content: "Portfolio and digital project showcase of Zobayer Hasan",
+      },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:site", content: "@zobayer1706" },
+      { name: "twitter:title", content: "Zobayer Hasan — Vibe Coder & Creative Technologist" },
+      { name: "twitter:description", content: "Turning ideas into digital experiences." },
       { name: "twitter:image", content: `${SITE_URL}/images/shot-zaily.webp` },
     ],
     links: [
@@ -111,6 +118,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         href: appCss,
       },
       { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
+      { rel: "icon", href: "/favicon.ico", sizes: "any" },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       {

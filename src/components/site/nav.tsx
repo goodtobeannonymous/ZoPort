@@ -224,6 +224,8 @@ export function SiteNav({ home = false }: { home?: boolean }) {
               type="button"
               onClick={() => setPaletteOpen(true)}
               aria-label="Open quick navigation (Command K)"
+              aria-keyshortcuts="Meta+K Control+K"
+              title="Quick navigation (⌘K)"
               className={cn(
                 "inline-flex size-9 items-center justify-center rounded-sm border transition-colors",
                 isPaper
@@ -288,6 +290,9 @@ export function SiteNav({ home = false }: { home?: boolean }) {
         {open ? (
           <motion.div
             id="mobile-menu"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Mobile navigation drawer"
             initial={reduced ? false : { opacity: 0, clipPath: "inset(0 0 100% 0)" }}
             animate={{ opacity: 1, clipPath: "inset(0 0 0% 0)" }}
             exit={{ opacity: 0, clipPath: "inset(0 0 100% 0)" }}

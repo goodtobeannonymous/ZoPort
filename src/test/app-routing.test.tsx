@@ -192,4 +192,43 @@ describe("Interactive portfolio sections", () => {
     fireEvent.click(copyBtn);
     expect(writeText).toHaveBeenCalledWith(profile.email);
   });
+
+  it("explores Skills Explorer categories and per-skill usage notes without fake percentages", async () => {
+    const { Skills } = await import("@/components/site/sections");
+    render(<Skills />);
+
+    const aiTab = screen.getByRole("tab", { name: /Artificial Intelligence/i });
+    fireEvent.click(aiTab);
+    const vibeBtn = await screen.findByRole("button", { name: /Vibe Coding/i });
+    fireEvent.click(vibeBtn);
+    expect(
+      screen.getByText(/Iterating through feel, architecture, and interaction/i),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/%/)).not.toBeInTheDocument();
+  });
+
+  it("clearly labels DroidDesk and Micom UI previews as conceptual mockups and declares lang/dir on languages", async () => {
+    render(<Projects />);
+    const mockupLabels = screen.getAllByText(/Conceptual Mockup:/i);
+    expect(mockupLabels.length).toBeGreaterThanOrEqual(2);
+
+    const { createRootRoute, createMemoryHistory, RouterProvider } =
+      await import("@tanstack/react-router");
+    const rootRoute = createRootRoute({ component: () => <FinaleScene /> });
+    const testRouter = createRouter({
+      routeTree: rootRoute,
+      history: createMemoryHistory({ initialEntries: ["/"] }),
+    });
+    await testRouter.load();
+    render(<RouterProvider router={testRouter} />);
+
+    const bengaliText = screen.getByText("সৃজনশীলতা");
+    expect(bengaliText).toHaveAttribute("lang", "bn");
+    expect(bengaliText).toHaveAttribute("dir", "ltr");
+
+    fireEvent.click(screen.getByRole("tab", { name: "Arabic" }));
+    const arabicGreeting = await screen.findByText(/أهلاً وسهلاً/i);
+    expect(arabicGreeting).toHaveAttribute("lang", "ar");
+    expect(arabicGreeting).toHaveAttribute("dir", "rtl");
+  });
 });

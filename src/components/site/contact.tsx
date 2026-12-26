@@ -244,7 +244,7 @@ export function FinaleScene({ onNavigate }: { onNavigate?: (anchor: string) => v
                   <a
                     href={social.href}
                     target="_blank"
-                    rel="noreferrer"
+                    rel="noopener noreferrer"
                     className="group flex items-center justify-between gap-2 border-b border-white/12 py-3 text-sm transition-colors hover:border-terracotta"
                   >
                     <span className="flex min-w-0 items-center gap-2.5">
@@ -321,11 +321,15 @@ export function FinaleScene({ onNavigate }: { onNavigate?: (anchor: string) => v
               <p role="alert" className="text-xs font-medium text-terracotta-text">
                 {error}
               </p>
+            ) : sent ? (
+              <p role="status" className="text-xs font-medium text-[#E8E4DC]">
+                Opening a pre-filled draft in your email app — nothing is stored on a server.
+              </p>
             ) : null}
 
             <div className="flex flex-wrap items-center justify-between gap-4">
               <p className="text-xs text-muted-foreground">
-                Opens a pre-filled draft in your email app.
+                Composes a pre-filled draft in your default email app.
               </p>
 
               <Magnetic strength={0.18}>
@@ -393,6 +397,7 @@ export function FinaleScene({ onNavigate }: { onNavigate?: (anchor: string) => v
                     </span>
                   </div>
                   <p
+                    lang={currentLang.code}
                     dir={currentLang.dir}
                     className={cn(
                       "text-lg leading-snug font-semibold text-[#F3F1EA] sm:text-xl",
@@ -411,6 +416,7 @@ export function FinaleScene({ onNavigate }: { onNavigate?: (anchor: string) => v
                     Featured word
                   </p>
                   <p
+                    lang={currentLang.code}
                     dir={currentLang.dir}
                     className="mt-0.5 font-serif text-2xl leading-tight text-terracotta-text italic sm:text-[1.7rem]"
                   >
@@ -456,6 +462,7 @@ export function FinaleScene({ onNavigate }: { onNavigate?: (anchor: string) => v
                     </p>
                   </div>
                   <span
+                    lang={lang.code}
                     dir={lang.dir}
                     className={cn(
                       "shrink-0 font-serif text-xl leading-none transition-colors",
@@ -637,7 +644,7 @@ export function Contact() {
                   <a
                     href={social.href}
                     target="_blank"
-                    rel="noreferrer"
+                    rel="noopener noreferrer"
                     className="group grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-4 border-t border-paper-line py-4 transition-colors duration-200 hover:bg-paper-ink/[0.03] md:px-3"
                   >
                     <span className="flex size-10 items-center justify-center rounded-sm border border-paper-line text-paper-ink transition-colors duration-200 group-hover:border-terracotta group-hover:bg-terracotta group-hover:text-primary-foreground">
@@ -728,7 +735,7 @@ export function SiteFooter({ home = false }: { home?: boolean }) {
                   <a
                     href={social.href}
                     target="_blank"
-                    rel="noreferrer"
+                    rel="noopener noreferrer"
                     className="inline-flex items-center gap-2 text-foreground/80 transition-colors hover:text-terracotta-text"
                   >
                     <SocialIcon id={social.id} className="size-3.5" />

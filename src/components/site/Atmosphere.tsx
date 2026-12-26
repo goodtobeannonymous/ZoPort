@@ -30,6 +30,7 @@ export function FloatingParticles({
     let raf = 0;
     let width = 0;
     let height = 0;
+    let inView = true;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
 
     const isNarrow = window.innerWidth < 640;
@@ -57,15 +58,14 @@ export function FloatingParticles({
     };
 
     const onPointer = (e: PointerEvent) => {
+      if (!inView) return;
       pointer.tx = e.clientX / Math.max(1, window.innerWidth) - 0.5;
       pointer.ty = e.clientY / Math.max(1, window.innerHeight) - 0.5;
     };
 
     const tick = () => {
-      if (document.hidden) {
-        raf = requestAnimationFrame(tick);
-        return;
-      }
+      raf = 0;
+      if (document.hidden || !inView) return;
 
       pointer.x += (pointer.tx - pointer.x) * 0.045;
       pointer.y += (pointer.ty - pointer.y) * 0.045;
@@ -104,15 +104,39 @@ export function FloatingParticles({
       raf = requestAnimationFrame(tick);
     };
 
+    const syncLoop = () => {
+      if (inView && !document.hidden) {
+        if (!raf) raf = requestAnimationFrame(tick);
+      } else if (raf) {
+        cancelAnimationFrame(raf);
+        raf = 0;
+      }
+    };
+
+    let io: IntersectionObserver | undefined;
+    if (typeof IntersectionObserver !== "undefined") {
+      io = new IntersectionObserver(
+        (entries) => {
+          inView = Boolean(entries[0]?.isIntersecting);
+          syncLoop();
+        },
+        { rootMargin: "120px 0px" },
+      );
+      io.observe(canvas);
+    }
+
     resize();
-    raf = requestAnimationFrame(tick);
+    syncLoop();
     window.addEventListener("resize", resize);
     window.addEventListener("pointermove", onPointer, { passive: true });
+    document.addEventListener("visibilitychange", syncLoop);
 
     return () => {
-      cancelAnimationFrame(raf);
+      if (raf) cancelAnimationFrame(raf);
+      io?.disconnect();
       window.removeEventListener("resize", resize);
       window.removeEventListener("pointermove", onPointer);
+      document.removeEventListener("visibilitychange", syncLoop);
     };
   }, [count, tone, densityScale]);
 
@@ -220,82 +244,93 @@ export function FireEmbers() {
 
     let tickCount = 0;
     const tick = () => {
-      if (!document.hidden) {
-        tickCount += 1;
-        ctx.clearRect(0, 0, width, height);
+      raf = 0;
+      if (document.hidden) return;
+      tickCount += 1;
+      ctx.clearRect(0, 0, width, height);
 
-        for (let i = 0; i < embers.length; i++) {
-          const e = embers[i]!;
-          const sway = Math.sin(e.y * e.driftFreq + e.phase) * e.driftAmp * 0.028;
-          const dx = e.vx + sway;
-          const dy = -e.vy;
-          e.x += dx;
-          e.y += dy;
+      for (let i = 0; i < embers.length; i++) {
+        const e = embers[i]!;
+        const sway = Math.sin(e.y * e.driftFreq + e.phase) * e.driftAmp * 0.028;
+        const dx = e.vx + sway;
+        const dy = -e.vy;
+        e.x += dx;
+        e.y += dy;
 
-          // Brighter near lower 40% furnace horizon, fading gracefully toward top
-          const progress = 1 - Math.max(0, Math.min(1, e.y / height));
-          const horizonBoost = progress < 0.35 ? 1.15 : 1 - (progress - 0.35) * 0.35;
-          const edgeFade =
-            progress < 0.08 ? progress / 0.08 : progress > 0.88 ? (1 - progress) / 0.12 : 1;
-          const flicker = 0.68 + 0.32 * Math.sin(tickCount * e.flickerSpeed + e.phase);
-          const alpha = Math.min(1, e.baseAlpha * horizonBoost * edgeFade * flicker);
+        // Brighter near lower 40% furnace horizon, fading gracefully toward top
+        const progress = 1 - Math.max(0, Math.min(1, e.y / height));
+        const horizonBoost = progress < 0.35 ? 1.15 : 1 - (progress - 0.35) * 0.35;
+        const edgeFade =
+          progress < 0.08 ? progress / 0.08 : progress > 0.88 ? (1 - progress) / 0.12 : 1;
+        const flicker = 0.68 + 0.32 * Math.sin(tickCount * e.flickerSpeed + e.phase);
+        const alpha = Math.min(1, e.baseAlpha * horizonBoost * edgeFade * flicker);
 
-          if (e.y < -28 || e.x < -36 || e.x > width + 36) {
-            embers[i] = spawn(false);
-            continue;
-          }
+        if (e.y < -28 || e.x < -36 || e.x > width + 36) {
+          embers[i] = spawn(false);
+          continue;
+        }
 
-          if (alpha <= 0.015) continue;
+        if (alpha <= 0.015) continue;
 
-          const [r, g, b] = e.color;
+        const [r, g, b] = e.color;
 
-          // Soft ambient ember glow halo
-          const glowRadius = e.size * (e.streak ? 3.8 : 4.6);
-          const grad = ctx.createRadialGradient(e.x, e.y, 0, e.x, e.y, glowRadius);
-          grad.addColorStop(0, `rgba(${r}, ${g}, ${b}, ${Math.min(0.85, alpha * 0.82)})`);
-          grad.addColorStop(0.38, `rgba(${r}, ${g}, ${b}, ${alpha * 0.28})`);
-          grad.addColorStop(1, `rgba(${r}, ${g}, ${b}, 0)`);
-          ctx.fillStyle = grad;
+        // Soft ambient ember glow halo
+        const glowRadius = e.size * (e.streak ? 3.8 : 4.6);
+        const grad = ctx.createRadialGradient(e.x, e.y, 0, e.x, e.y, glowRadius);
+        grad.addColorStop(0, `rgba(${r}, ${g}, ${b}, ${Math.min(0.85, alpha * 0.82)})`);
+        grad.addColorStop(0.38, `rgba(${r}, ${g}, ${b}, ${alpha * 0.28})`);
+        grad.addColorStop(1, `rgba(${r}, ${g}, ${b}, 0)`);
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(e.x, e.y, glowRadius, 0, Math.PI * 2);
+        ctx.fill();
+
+        if (e.streak) {
+          // Directional glowing spark tail aligned with motion
+          const mag = Math.max(0.01, Math.hypot(dx, dy));
+          const tailX = e.x - (dx / mag) * e.length;
+          const tailY = e.y - (dy / mag) * e.length;
+          const tailGrad = ctx.createLinearGradient(e.x, e.y, tailX, tailY);
+          tailGrad.addColorStop(0, `rgba(255, 244, 214, ${Math.min(0.95, alpha * 1.05)})`);
+          tailGrad.addColorStop(0.35, `rgba(${r}, ${g}, ${b}, ${alpha * 0.85})`);
+          tailGrad.addColorStop(1, `rgba(${r}, ${g}, ${b}, 0)`);
+
+          ctx.strokeStyle = tailGrad;
+          ctx.lineWidth = Math.max(0.9, e.size * 0.95);
+          ctx.lineCap = "round";
           ctx.beginPath();
-          ctx.arc(e.x, e.y, glowRadius, 0, Math.PI * 2);
+          ctx.moveTo(e.x, e.y);
+          ctx.lineTo(tailX, tailY);
+          ctx.stroke();
+        } else {
+          // Hot bokeh ember center
+          ctx.fillStyle = `rgba(255, 242, 218, ${Math.min(0.95, alpha * 1.05)})`;
+          ctx.beginPath();
+          ctx.arc(e.x, e.y, Math.max(0.6, e.size * 0.6), 0, Math.PI * 2);
           ctx.fill();
-
-          if (e.streak) {
-            // Directional glowing spark tail aligned with motion
-            const mag = Math.max(0.01, Math.hypot(dx, dy));
-            const tailX = e.x - (dx / mag) * e.length;
-            const tailY = e.y - (dy / mag) * e.length;
-            const tailGrad = ctx.createLinearGradient(e.x, e.y, tailX, tailY);
-            tailGrad.addColorStop(0, `rgba(255, 244, 214, ${Math.min(0.95, alpha * 1.05)})`);
-            tailGrad.addColorStop(0.35, `rgba(${r}, ${g}, ${b}, ${alpha * 0.85})`);
-            tailGrad.addColorStop(1, `rgba(${r}, ${g}, ${b}, 0)`);
-
-            ctx.strokeStyle = tailGrad;
-            ctx.lineWidth = Math.max(0.9, e.size * 0.95);
-            ctx.lineCap = "round";
-            ctx.beginPath();
-            ctx.moveTo(e.x, e.y);
-            ctx.lineTo(tailX, tailY);
-            ctx.stroke();
-          } else {
-            // Hot bokeh ember center
-            ctx.fillStyle = `rgba(255, 242, 218, ${Math.min(0.95, alpha * 1.05)})`;
-            ctx.beginPath();
-            ctx.arc(e.x, e.y, Math.max(0.6, e.size * 0.6), 0, Math.PI * 2);
-            ctx.fill();
-          }
         }
       }
       raf = requestAnimationFrame(tick);
     };
 
+    const onVisibility = () => {
+      if (!document.hidden) {
+        if (!raf) raf = requestAnimationFrame(tick);
+      } else if (raf) {
+        cancelAnimationFrame(raf);
+        raf = 0;
+      }
+    };
+
     resize();
-    raf = requestAnimationFrame(tick);
+    if (!document.hidden) raf = requestAnimationFrame(tick);
     window.addEventListener("resize", resize);
+    document.addEventListener("visibilitychange", onVisibility);
 
     return () => {
-      cancelAnimationFrame(raf);
+      if (raf) cancelAnimationFrame(raf);
       window.removeEventListener("resize", resize);
+      document.removeEventListener("visibilitychange", onVisibility);
     };
   }, []);
 

@@ -32,9 +32,11 @@ export const Route = createFileRoute("/resume")({
       { property: "og:type", content: "profile" },
       { property: "og:url", content: `${SITE_URL}/resume` },
       { property: "og:image", content: `${SITE_URL}/images/shot-zaily.webp` },
+      { property: "og:image:alt", content: "Zobayer Hasan Résumé" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:title", content: title },
       { name: "twitter:description", content: description },
+      { name: "twitter:image", content: `${SITE_URL}/images/shot-zaily.webp` },
     ],
     links: [{ rel: "canonical", href: `${SITE_URL}/resume` }],
   }),
@@ -123,7 +125,7 @@ function ResumePage() {
                         <a
                           href={social.href}
                           target="_blank"
-                          rel="noreferrer"
+                          rel="noopener noreferrer"
                           className="inline-flex items-center gap-2.5 text-paper-ink transition-colors hover:text-terracotta-ink"
                         >
                           <SocialIcon id={social.id} />
@@ -215,7 +217,7 @@ function ResumePage() {
                             <a
                               href={project.live}
                               target="_blank"
-                              rel="noreferrer"
+                              rel="noopener noreferrer"
                               className="editorial-underline inline-flex items-center gap-1 font-medium text-paper-ink hover:text-terracotta-ink"
                             >
                               {project.liveLabel ?? "Live"}
@@ -226,7 +228,7 @@ function ResumePage() {
                             <a
                               href={project.github}
                               target="_blank"
-                              rel="noreferrer"
+                              rel="noopener noreferrer"
                               className="editorial-underline inline-flex items-center gap-1 font-medium text-paper-ink hover:text-terracotta-ink"
                             >
                               GitHub repository

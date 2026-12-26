@@ -38,7 +38,7 @@ export function SmoothScroll() {
       const dest = document.querySelector(hash);
       if (!dest) return;
       e.preventDefault();
-      lenis.scrollTo(dest as HTMLElement, { offset: -20, duration: 1.15 });
+      lenis.scrollTo(dest as HTMLElement, { offset: -76, duration: 1.05 });
     };
 
     document.addEventListener("click", onAnchorClick);
@@ -99,20 +99,33 @@ export function MouseAmbientGlow() {
     let raf = 0;
 
     const render = () => {
-      if (active) {
-        curX += (targetX - curX) * 0.11;
-        curY += (targetY - curY) * 0.11;
-        el.style.transform = `translate3d(${curX.toFixed(1)}px, ${curY.toFixed(1)}px, 0) translate(-50%, -50%)`;
-        el.style.opacity = "1";
+      raf = 0;
+      if (!active) return;
+
+      curX += (targetX - curX) * 0.14;
+      curY += (targetY - curY) * 0.14;
+      el.style.transform = `translate3d(${curX.toFixed(1)}px, ${curY.toFixed(1)}px, 0) translate(-50%, -50%)`;
+      el.style.opacity = "1";
+
+      if (Math.abs(targetX - curX) > 0.35 || Math.abs(targetY - curY) > 0.35) {
+        raf = requestAnimationFrame(render);
       }
-      raf = requestAnimationFrame(render);
+    };
+
+    const startLoop = () => {
+      if (!raf) raf = requestAnimationFrame(render);
     };
 
     const onMove = (e: PointerEvent) => {
       if (e.pointerType !== "mouse") return;
+      if (!active) {
+        curX = e.clientX;
+        curY = e.clientY;
+      }
       targetX = e.clientX;
       targetY = e.clientY;
       active = true;
+      startLoop();
 
       // Update localized hover glow coords on nearest .glow-surface or .card-side-glow element
       const surface = (e.target as HTMLElement | null)?.closest(
@@ -128,14 +141,17 @@ export function MouseAmbientGlow() {
     const onLeave = () => {
       active = false;
       el.style.opacity = "0";
+      if (raf) {
+        cancelAnimationFrame(raf);
+        raf = 0;
+      }
     };
 
-    raf = requestAnimationFrame(render);
     window.addEventListener("pointermove", onMove, { passive: true });
     document.addEventListener("pointerleave", onLeave);
 
     return () => {
-      cancelAnimationFrame(raf);
+      if (raf) cancelAnimationFrame(raf);
       window.removeEventListener("pointermove", onMove);
       document.removeEventListener("pointerleave", onLeave);
     };

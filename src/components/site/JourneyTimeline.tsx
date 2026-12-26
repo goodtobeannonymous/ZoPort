@@ -159,8 +159,8 @@ export function Journey() {
       className="relative bg-[#08080A] text-foreground"
     >
       {/* Calibrated scroll track driving continuous focus-pull down the spine */}
-      <div ref={trackRef} className="relative h-[290vh] sm:h-[310vh] lg:h-[330vh]">
-        <div className="sticky top-0 flex min-h-[100dvh] w-full flex-col justify-center px-4 py-14 sm:px-6 md:px-10">
+      <div ref={trackRef} className="relative h-[275vh] sm:h-[300vh] lg:h-[325vh]">
+        <div className="sticky top-0 flex min-h-[100dvh] w-full flex-col justify-center overflow-y-auto px-4 pt-16 pb-6 sm:px-6 sm:py-14 md:px-10">
           {/* Ambient radial glow centered softly */}
           <div
             aria-hidden="true"
@@ -173,14 +173,14 @@ export function Journey() {
 
           <div className="relative z-10 mx-auto w-full max-w-5xl">
             {/* Compact high-contrast header with Prev / Next popup controls */}
-            <header className="mb-5 flex flex-wrap items-end justify-between gap-3 border-b border-white/16 pb-3.5 sm:mb-7">
+            <header className="mb-3.5 flex flex-wrap items-end justify-between gap-2.5 border-b border-white/16 pb-3 sm:mb-7 sm:gap-3 sm:pb-3.5">
               <div>
                 <p className="flex items-center gap-3 text-[11px] font-semibold tracking-[0.14em] text-terracotta-text uppercase tabular-nums sm:text-xs">
                   <ScrollRevealNumber>03.</ScrollRevealNumber>
                   <span className="h-px w-6 bg-white/28 sm:w-8" aria-hidden="true" />
                   <span className="text-[#C8C4BC]">Development Journey</span>
                 </p>
-                <h2 className="type-depth mt-1.5 font-display text-[clamp(1.6rem,3.8vw,2.9rem)] leading-[1.04] font-semibold tracking-[-0.03em] text-[#F3F1EA]">
+                <h2 className="type-depth mt-1 font-display text-[clamp(1.45rem,3.8vw,2.9rem)] leading-[1.04] font-semibold tracking-[-0.03em] text-[#F3F1EA]">
                   <GsapTextReveal text="Learning, one" />{" "}
                   <Serif className="font-normal text-terracotta-text">build</Serif>{" "}
                   <GsapTextReveal text="at a time." delay={0.1} />
@@ -195,7 +195,7 @@ export function Journey() {
                   / {String(journey.length).padStart(2, "0")}
                 </span>
 
-                <div className="h-[3px] w-16 overflow-hidden rounded-full bg-white/16 sm:w-24">
+                <div className="h-[3px] w-14 overflow-hidden rounded-full bg-white/16 sm:w-24">
                   <div
                     ref={topProgressRef}
                     className="h-full w-full origin-left bg-gradient-to-r from-[#FF4526] via-[#FF8A65] to-[#F3F1EA]"
@@ -227,10 +227,10 @@ export function Journey() {
             </header>
 
             {/* Rack-Focus Vertical Spine with popup elevated active card */}
-            <div className="relative py-2">
+            <div className="relative py-1 sm:py-2">
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute top-7 bottom-7 left-[17px] w-[2px] bg-white/18 sm:left-[158px] md:left-[186px]"
+                className="pointer-events-none absolute top-6 bottom-6 left-[17px] w-[2px] bg-white/18 sm:left-[158px] md:left-[186px]"
               >
                 <div
                   ref={progressLineRef}
@@ -250,7 +250,7 @@ export function Journey() {
                 />
               </div>
 
-              <ol aria-label="Journey stages" className="relative space-y-2.5 sm:space-y-3">
+              <ol aria-label="Journey stages" className="relative space-y-1.5 sm:space-y-3">
                 {journey.map((step, idx) => {
                   const isActive = idx === activeIndex;
                   return (
@@ -259,7 +259,7 @@ export function Journey() {
                       ref={(el) => {
                         rowRefs.current[idx] = el;
                       }}
-                      className="relative grid grid-cols-[36px_minmax(0,1fr)] items-center gap-3 transition-[transform,opacity,filter] duration-300 ease-out will-change-transform sm:grid-cols-[140px_36px_minmax(0,1fr)] sm:gap-5 md:grid-cols-[166px_40px_minmax(0,1fr)] md:gap-6"
+                      className="relative grid grid-cols-[34px_minmax(0,1fr)] items-center gap-2.5 transition-[transform,opacity,filter] duration-300 ease-out will-change-transform sm:grid-cols-[140px_36px_minmax(0,1fr)] sm:gap-5 md:grid-cols-[166px_40px_minmax(0,1fr)] md:gap-6"
                       style={{
                         transformOrigin: "20% 50%",
                         transform: idx === 0 ? "scale(1.03)" : "scale(0.92)",
@@ -306,8 +306,8 @@ export function Journey() {
                         className={cn(
                           "glow-surface group w-full rounded-xl border text-left transition-all duration-300 focus-visible:ring-2 focus-visible:ring-[#FF5B40]",
                           isActive
-                            ? "card-side-glow border-[#FF5B40]/90 bg-[#161418] px-4 py-3.5 sm:px-5 sm:py-4"
-                            : "border-white/14 bg-[#0E0E12]/80 px-3.5 py-2 hover:border-white/30 hover:bg-[#141418] sm:px-4 sm:py-2.5",
+                            ? "card-side-glow border-[#FF5B40]/90 bg-[#161418] px-3.5 py-2.5 sm:px-5 sm:py-4"
+                            : "border-white/14 bg-[#0E0E12]/80 px-3 py-1.5 hover:border-white/30 hover:bg-[#141418] sm:px-4 sm:py-2.5",
                         )}
                       >
                         <span className="mb-0.5 flex items-center gap-2 font-mono text-[10px] font-semibold tracking-[0.12em] text-terracotta-text uppercase sm:hidden">
@@ -319,15 +319,15 @@ export function Journey() {
                           className={cn(
                             "font-display leading-[1.15] font-semibold tracking-[-0.025em] transition-colors",
                             isActive
-                              ? "text-[clamp(1.2rem,2.5vw,1.8rem)] text-[#F3F1EA]"
-                              : "text-[clamp(1rem,1.8vw,1.25rem)] text-[#DCD8D0] group-hover:text-[#F3F1EA]",
+                              ? "text-[clamp(1.1rem,2.5vw,1.8rem)] text-[#F3F1EA]"
+                              : "text-[clamp(0.95rem,1.8vw,1.25rem)] text-[#DCD8D0] group-hover:text-[#F3F1EA]",
                           )}
                         >
                           {step.title}
                         </h3>
 
                         {isActive ? (
-                          <p className="mt-1.5 max-w-2xl text-xs leading-relaxed text-[#E2DED6] sm:text-sm md:text-[15px]">
+                          <p className="mt-1 max-w-2xl text-xs leading-relaxed text-[#E2DED6] sm:mt-1.5 sm:text-sm md:text-[15px]">
                             {step.body}
                           </p>
                         ) : null}
@@ -338,7 +338,7 @@ export function Journey() {
               </ol>
             </div>
 
-            <p className="mt-5 font-mono text-[11px] tracking-[0.1em] text-[#BDB9B0] uppercase">
+            <p className="mt-3.5 font-mono text-[10px] tracking-[0.1em] text-[#BDB9B0] uppercase sm:mt-5 sm:text-[11px]">
               Scroll to move the glowing line · Click any milestone or arrow to focus
             </p>
           </div>

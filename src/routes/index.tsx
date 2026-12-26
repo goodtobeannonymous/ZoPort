@@ -10,27 +10,46 @@ import { GlobalScrollMotion } from "@/components/site/motion";
 import { SiteNav } from "@/components/site/nav";
 import { Projects } from "@/components/site/projects";
 import { About, Education, Intro, Skills, SpeedMarquee } from "@/components/site/sections";
-import { educationEntry, profile, SITE_URL, socials } from "@/lib/content";
+import { educationEntry, languages, profile, SITE_URL, socials } from "@/lib/content";
 
 const title = "Zobayer Hasan — Creative Web Developer & HSC Student";
 const description =
   "Portfolio of Zobayer Hasan, an HSC Science student at Bogura Government College (expected 2027), building creative web experiences, Android apps, and AI-assisted projects including Zaily and ChatReverse.";
 
-const personSchema = {
+const structuredData = {
   "@context": "https://schema.org",
-  "@type": "Person",
-  name: profile.name,
-  jobTitle: educationEntry.status,
-  description,
-  url: SITE_URL,
-  email: `mailto:${profile.email}`,
-  image: `${SITE_URL}${portrait.url}`,
-  alumniOf: {
-    "@type": "EducationalOrganization",
-    name: educationEntry.institution,
-  },
-  address: { "@type": "PostalAddress", addressLocality: "Bogura", addressCountry: "BD" },
-  sameAs: socials.filter((social) => social.id !== "portfolio").map((social) => social.href),
+  "@graph": [
+    {
+      "@type": "Person",
+      "@id": `${SITE_URL}/#person`,
+      name: profile.name,
+      jobTitle: educationEntry.status,
+      description,
+      url: SITE_URL,
+      email: `mailto:${profile.email}`,
+      image: `${SITE_URL}${portrait.url}`,
+      alumniOf: {
+        "@type": "EducationalOrganization",
+        name: educationEntry.institution,
+      },
+      address: { "@type": "PostalAddress", addressLocality: "Bogura", addressCountry: "BD" },
+      knowsLanguage: languages.map((lang) => ({
+        "@type": "Language",
+        name: lang.name,
+        alternateName: lang.native,
+      })),
+      sameAs: socials.filter((social) => social.id !== "portfolio").map((social) => social.href),
+    },
+    {
+      "@type": "WebSite",
+      "@id": `${SITE_URL}/#website`,
+      name: `${profile.name} — Portfolio`,
+      url: SITE_URL,
+      description,
+      inLanguage: "en",
+      publisher: { "@id": `${SITE_URL}/#person` },
+    },
+  ],
 };
 
 export const Route = createFileRoute("/")({
@@ -40,9 +59,13 @@ export const Route = createFileRoute("/")({
       { name: "description", content: description },
       { property: "og:title", content: title },
       { property: "og:description", content: description },
-      { property: "og:type", content: "profile" },
+      { property: "og:type", content: "website" },
       { property: "og:url", content: SITE_URL },
       { property: "og:image", content: `${SITE_URL}/images/shot-zaily.webp` },
+      {
+        property: "og:image:alt",
+        content: "Zobayer Hasan portfolio and Zaily Android showcase preview",
+      },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:title", content: title },
       { name: "twitter:description", content: description },
@@ -52,7 +75,7 @@ export const Route = createFileRoute("/")({
       { rel: "canonical", href: SITE_URL },
       { rel: "preload", as: "image", href: portrait.url, fetchPriority: "high" },
     ],
-    scripts: [{ type: "application/ld+json", children: JSON.stringify(personSchema) }],
+    scripts: [{ type: "application/ld+json", children: JSON.stringify(structuredData) }],
   }),
   component: Index,
 });

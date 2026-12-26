@@ -308,6 +308,7 @@ export const educationEntry = {
 
 export const languages = [
   {
+    code: "bn",
     name: "Bengali",
     native: "বাংলা",
     script: "Bengali script",
@@ -319,6 +320,7 @@ export const languages = [
     sampleMeaning: "Creativity",
   },
   {
+    code: "en",
     name: "English",
     native: "English",
     script: "Latin script",
@@ -330,6 +332,7 @@ export const languages = [
     sampleMeaning: "Attention to detail",
   },
   {
+    code: "ur",
     name: "Urdu",
     native: "اردو",
     script: "Perso-Arabic · RTL",
@@ -341,6 +344,7 @@ export const languages = [
     sampleMeaning: "Creation",
   },
   {
+    code: "hi",
     name: "Hindi",
     native: "हिन्दी",
     script: "Devanagari script",
@@ -352,6 +356,7 @@ export const languages = [
     sampleMeaning: "Creativity",
   },
   {
+    code: "ar",
     name: "Arabic",
     native: "العربية",
     script: "Arabic script · RTL",
@@ -416,4 +421,4 @@ export const resumeFiles = {
   ats: "/resume/Zobayer-Hasan-Resume-ATS.pdf",
 } as const;
 
-export const SITE_URL = "https://zobayer.fwh.is";
+export const SITE_URL = "https://zobayerh.vercel.app";

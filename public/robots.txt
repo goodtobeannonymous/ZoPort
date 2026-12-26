@@ -13,4 +13,4 @@ Allow: /
 User-agent: *
 Allow: /
 
-Sitemap: https://zobayer.fwh.is/sitemap.xml
+Sitemap: https://zobayerh.vercel.app/sitemap.xml

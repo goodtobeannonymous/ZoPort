@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { motion } from "motion/react";
 import gsap from "gsap";
+import { Bot, Code2, Cpu, GitBranch, Layers, Sparkles, Terminal } from "lucide-react";
 
 import crHome from "@/assets/cr-home.webp.asset.json";
 import shotPortfolio from "@/assets/shot-oldportfolio.webp.asset.json";
@@ -405,17 +406,99 @@ export function About() {
   );
 }
 
-/* ---------- 04 Skills & Technologies (NO Fake Percentages) ---------- */
+/* ---------- 04 Skills & Technologies Interactive Explorer (NO Fake Percentages) ---------- */
+
+const skillContextNotes: Record<string, string> = {
+  HTML5:
+    "Semantic structure powering ChatReverse's web showcase, Zaily Core Prototype, and Zaily Website.",
+  CSS3: "Responsive layout architecture, visual hierarchy, and custom motion timing across web projects.",
+  JavaScript:
+    "Interactive UI state, ChatReverse's release-manifest download loader, and web prototypes.",
+  PHP: "Server-rendered pages hosting the public Zaily product site at zaily.gt.tc.",
+  "Responsive Web Design":
+    "Tested across 320px phones, tablets, laptops, and wide desktop screens.",
+  "UI/UX Design":
+    "Focused on clarity first — seen in Zaily's Appearance Studio and ChatReverse's calm reader.",
+  "Interface Design":
+    "Structured workspaces for DroidDesk desktop windows and Micom's TV remote grid.",
+  "Visual Design":
+    "Typography, contrast, spacing, and quiet visual restraint across every release.",
+  "Website Layout Design": "Editorial grids and scannable sections built for fast orientation.",
+  "Design Experimentation":
+    "Trying two distinct visual directions in Zobayer-portfolio and interactive micro-interactions.",
+  "AI Tools":
+    "Integrated into daily prototyping, exploring unfamiliar APIs, and debugging tricky issues.",
+  "Prompt Engineering":
+    "Writing clear constraints and context so AI models produce maintainable starting points.",
+  "AI-Assisted Development":
+    "Moving faster from an idea to testable code while reviewing every behavior carefully.",
+  "Vibe Coding":
+    "Iterating through feel, architecture, and interaction in short, creative build loops.",
+  "AI-Powered Creative Workflows":
+    "Pairing personal creative direction with AI acceleration for independent releases.",
+  GitHub: "Publishing releases 1.0.1–2.2 for Zaily, ChatReverse editions, DroidDesk, and Micom TV.",
+  "Repository Management":
+    "Organizing documentation, release assets, and issue history clearly on GitHub.",
+  "Website Deployment":
+    "Shipping static sites on GitHub Pages, PHP hosting, and full-stack deployments.",
+  Debugging: "Tracing layout edge cases, mobile responsiveness issues, and cross-device behavior.",
+  "Experimental Product Development":
+    "Taking early concepts like Zaily Core Prototype through public iteration.",
+};
+
+function groupIcon(id: string) {
+  const cls = "size-4 shrink-0";
+  switch (id) {
+    case "web":
+      return <Code2 className={cls} aria-hidden="true" />;
+    case "design":
+      return <Layers className={cls} aria-hidden="true" />;
+    case "ai":
+      return <Bot className={cls} aria-hidden="true" />;
+    default:
+      return <GitBranch className={cls} aria-hidden="true" />;
+  }
+}
+
+function skillItemIcon(id: string, idx: number) {
+  const cls = "size-3.5 shrink-0 text-terracotta-ink";
+  if (id === "web")
+    return idx % 2 === 0 ? (
+      <Code2 className={cls} aria-hidden="true" />
+    ) : (
+      <Terminal className={cls} aria-hidden="true" />
+    );
+  if (id === "design") return <Layers className={cls} aria-hidden="true" />;
+  if (id === "ai")
+    return idx % 2 === 0 ? (
+      <Sparkles className={cls} aria-hidden="true" />
+    ) : (
+      <Cpu className={cls} aria-hidden="true" />
+    );
+  return <GitBranch className={cls} aria-hidden="true" />;
+}
 
 export function Skills() {
   const [activeId, setActiveId] = useState<string>(skillGroups[0].id);
+  const [selectedSkill, setSelectedSkill] = useState<string>(skillGroups[0].skills[0]);
   const current = skillGroups.find((g) => g.id === activeId) ?? skillGroups[0];
   const reduced = useSafeReducedMotion();
+
+  const selectGroup = (groupId: string) => {
+    setActiveId(groupId);
+    const nextGroup = skillGroups.find((g) => g.id === groupId) ?? skillGroups[0];
+    setSelectedSkill(nextGroup.skills[0] ?? "");
+  };
+
+  const activeSkillName = (current.skills as readonly string[]).includes(selectedSkill)
+    ? selectedSkill
+    : (current.skills[0] ?? "");
 
   return (
     <section
       id="skills"
       data-surface-tone="paper"
+      aria-label="Skills Explorer"
       className="relative bg-paper py-20 text-paper-ink md:py-32"
     >
       <FloatingParticles count={14} tone="paper" className="opacity-35" />
@@ -426,7 +509,7 @@ export function Skills() {
             <p className="flex items-center gap-3 text-xs font-semibold tracking-[0.14em] text-terracotta-ink uppercase tabular-nums">
               <ScrollRevealNumber>04.</ScrollRevealNumber>
               <span className="h-px w-8 bg-paper-line" aria-hidden="true" />
-              <span className="text-paper-muted">Skills &amp; technologies</span>
+              <span className="text-paper-muted">Skills Explorer</span>
             </p>
             <h2 className="mt-4 font-display text-[clamp(2.2rem,4.8vw,3.85rem)] leading-[1.04] font-semibold tracking-[-0.035em] text-balance">
               <GsapTextReveal text="A toolkit shaped by" />{" "}
@@ -438,13 +521,17 @@ export function Skills() {
           </div>
 
           <p className="max-w-sm text-sm leading-relaxed text-paper-muted">
-            Practical tools and AI-assisted workflows I use in real builds. No invented percentages
-            or expertise claims.
+            Practical tools and AI-assisted workflows used across real builds. No invented
+            proficiency scores or percentages.
           </p>
         </div>
 
         <div className="grid gap-10 lg:grid-cols-12 lg:gap-14">
-          <div className="space-y-1 border-b border-paper-line lg:col-span-5" role="tablist">
+          <div
+            className="space-y-1 border-b border-paper-line lg:col-span-5"
+            role="tablist"
+            aria-label="Skill categories"
+          >
             {skillGroups.map((group, idx) => {
               const selected = group.id === activeId;
               return (
@@ -453,10 +540,10 @@ export function Skills() {
                   type="button"
                   role="tab"
                   aria-selected={selected}
-                  onClick={() => setActiveId(group.id)}
-                  onMouseEnter={() => setActiveId(group.id)}
+                  onClick={() => selectGroup(group.id)}
+                  onMouseEnter={() => selectGroup(group.id)}
                   className={cn(
-                    "flex w-full items-baseline gap-4 border-t border-paper-line py-5 text-left transition-all duration-200",
+                    "flex w-full items-center gap-4 border-t border-paper-line py-5 text-left transition-all duration-200",
                     selected
                       ? "translate-x-2 text-paper-ink"
                       : "text-paper-muted hover:text-paper-ink",
@@ -470,9 +557,12 @@ export function Skills() {
                   >
                     0{idx + 1}
                   </span>
-                  <span>
-                    <span className="block font-display text-xl font-semibold tracking-[-0.02em] sm:text-2xl">
-                      {group.title}
+                  <span className="min-w-0 flex-1">
+                    <span className="flex items-center gap-2 font-display text-xl font-semibold tracking-[-0.02em] sm:text-2xl">
+                      <span className={cn(selected ? "text-terracotta-ink" : "text-paper-muted")}>
+                        {groupIcon(group.id)}
+                      </span>
+                      <span className="truncate">{group.title}</span>
                     </span>
                     <span className="mt-0.5 block text-xs text-paper-muted">{group.note}</span>
                   </span>
@@ -487,27 +577,61 @@ export function Skills() {
               initial={reduced ? false : { opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: reduced ? 0 : 0.35, ease: [0.22, 1, 0.36, 1] }}
-              className="glass-panel-paper card-side-glow-paper rounded-sm p-6 sm:p-10"
+              className="glass-panel-paper card-side-glow-paper rounded-xl p-6 sm:p-9"
             >
-              <p className="font-mono text-xs tracking-[0.12em] text-terracotta-ink uppercase">
-                {current.title}
-              </p>
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-paper-line pb-4">
+                <p className="inline-flex items-center gap-2 font-mono text-xs font-semibold tracking-[0.12em] text-terracotta-ink uppercase">
+                  {groupIcon(current.id)}
+                  <span>{current.title}</span>
+                </p>
+                <span className="font-mono text-[11px] text-paper-muted">
+                  Click any capability to inspect usage
+                </span>
+              </div>
 
-              <ul className="mt-6 flex flex-wrap gap-x-8 gap-y-5">
-                {current.skills.map((skill, sIdx) => (
-                  <li
-                    key={skill}
-                    className={cn(
-                      "border-b border-paper-line pb-2 text-[clamp(1.35rem,2.9vw,2.2rem)] leading-tight text-paper-ink",
-                      sIdx % 2 === 1
-                        ? "font-serif font-medium italic"
-                        : "font-display font-semibold tracking-[-0.02em]",
-                    )}
-                  >
-                    {skill}
-                  </li>
-                ))}
+              <ul className="mt-6 flex flex-wrap gap-3">
+                {current.skills.map((skill, sIdx) => {
+                  const isFocused = activeSkillName === skill;
+                  return (
+                    <li key={skill}>
+                      <button
+                        type="button"
+                        aria-pressed={isFocused}
+                        onClick={() => setSelectedSkill(skill)}
+                        className={cn(
+                          "group inline-flex items-center gap-2.5 rounded-sm border px-3.5 py-2.5 text-left transition-all duration-200",
+                          isFocused
+                            ? "border-terracotta-ink bg-paper-ink text-paper shadow-sm"
+                            : "border-paper-line bg-white/55 text-paper-ink hover:border-terracotta-ink/60 hover:bg-white",
+                        )}
+                      >
+                        <span className={cn(isFocused ? "[&>svg]:text-[#FF785C]" : "")}>
+                          {skillItemIcon(current.id, sIdx)}
+                        </span>
+                        <span
+                          className={cn(
+                            "text-base leading-tight sm:text-lg",
+                            sIdx % 2 === 1
+                              ? "font-serif font-medium italic"
+                              : "font-display font-semibold tracking-[-0.02em]",
+                          )}
+                        >
+                          {skill}
+                        </span>
+                      </button>
+                    </li>
+                  );
+                })}
               </ul>
+
+              <div aria-live="polite" className="mt-6 border-t border-paper-line pt-4">
+                <p className="font-mono text-[10px] font-semibold tracking-[0.12em] text-terracotta-ink uppercase">
+                  Applied in practice · {activeSkillName}
+                </p>
+                <p className="mt-1.5 text-sm leading-relaxed text-paper-ink/85">
+                  {skillContextNotes[activeSkillName] ?? current.note}
+                </p>
+              </div>
             </motion.div>
 
             <p className="mt-5 text-xs text-paper-muted">

@@ -15,6 +15,7 @@ function NeuralNetworkVisual() {
     let raf = 0;
     let w = 480;
     let h = 320;
+    let inView = true;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
 
     const nodes = Array.from({ length: 24 }, (_, i) => ({
@@ -26,6 +27,7 @@ function NeuralNetworkVisual() {
     }));
 
     const draw = (t: number) => {
+      raf = 0;
       if (w <= 0 || h <= 0) return;
       ctx.clearRect(0, 0, w, h);
 
@@ -93,8 +95,18 @@ function NeuralNetworkVisual() {
         ctx.fill();
       });
 
-      if (!reduced && !document.hidden) {
+      if (!reduced && inView && !document.hidden) {
         raf = requestAnimationFrame(draw);
+      }
+    };
+
+    const syncLoop = () => {
+      if (reduced) return;
+      if (inView && !document.hidden) {
+        if (!raf) raf = requestAnimationFrame(draw);
+      } else if (raf) {
+        cancelAnimationFrame(raf);
+        raf = 0;
       }
     };
 
@@ -109,19 +121,33 @@ function NeuralNetworkVisual() {
     };
 
     resize();
-    if (!reduced) raf = requestAnimationFrame(draw);
+    syncLoop();
 
     let ro: ResizeObserver | undefined;
     if (typeof ResizeObserver !== "undefined") {
       ro = new ResizeObserver(resize);
       ro.observe(canvas);
     }
+    let io: IntersectionObserver | undefined;
+    if (typeof IntersectionObserver !== "undefined") {
+      io = new IntersectionObserver(
+        (entries) => {
+          inView = Boolean(entries[0]?.isIntersecting);
+          syncLoop();
+        },
+        { rootMargin: "120px 0px" },
+      );
+      io.observe(canvas);
+    }
     window.addEventListener("resize", resize);
+    document.addEventListener("visibilitychange", syncLoop);
 
     return () => {
-      cancelAnimationFrame(raf);
+      if (raf) cancelAnimationFrame(raf);
       ro?.disconnect();
+      io?.disconnect();
       window.removeEventListener("resize", resize);
+      document.removeEventListener("visibilitychange", syncLoop);
     };
   }, []);
 
@@ -191,9 +217,11 @@ function CreativeCodingVisual() {
     let raf = 0;
     let w = 480;
     let h = 320;
+    let inView = true;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
 
     const draw = (t: number) => {
+      raf = 0;
       if (w <= 0 || h <= 0) return;
       ctx.clearRect(0, 0, w, h);
 
@@ -233,8 +261,18 @@ function CreativeCodingVisual() {
         ctx.stroke();
       }
 
-      if (!reduced && !document.hidden) {
+      if (!reduced && inView && !document.hidden) {
         raf = requestAnimationFrame(draw);
+      }
+    };
+
+    const syncLoop = () => {
+      if (reduced) return;
+      if (inView && !document.hidden) {
+        if (!raf) raf = requestAnimationFrame(draw);
+      } else if (raf) {
+        cancelAnimationFrame(raf);
+        raf = 0;
       }
     };
 
@@ -249,19 +287,33 @@ function CreativeCodingVisual() {
     };
 
     resize();
-    if (!reduced) raf = requestAnimationFrame(draw);
+    syncLoop();
 
     let ro: ResizeObserver | undefined;
     if (typeof ResizeObserver !== "undefined") {
       ro = new ResizeObserver(resize);
       ro.observe(canvas);
     }
+    let io: IntersectionObserver | undefined;
+    if (typeof IntersectionObserver !== "undefined") {
+      io = new IntersectionObserver(
+        (entries) => {
+          inView = Boolean(entries[0]?.isIntersecting);
+          syncLoop();
+        },
+        { rootMargin: "120px 0px" },
+      );
+      io.observe(canvas);
+    }
     window.addEventListener("resize", resize);
+    document.addEventListener("visibilitychange", syncLoop);
 
     return () => {
-      cancelAnimationFrame(raf);
+      if (raf) cancelAnimationFrame(raf);
       ro?.disconnect();
+      io?.disconnect();
       window.removeEventListener("resize", resize);
+      document.removeEventListener("visibilitychange", syncLoop);
     };
   }, []);
 
